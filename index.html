@@ -1,51 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Retirement Starter – Extra Income Planner</title>
-    <link rel="icon" type="image/png" href="/app-favicon.png" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                DEFAULT: '#2E3A59',
-                dark: '#DBEAFE', // Lighter blue for dark mode text
-              },
-              accent: {
-                DEFAULT: '#C9A227',
-                dark: '#FBBF24', // Brighter amber for dark mode
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        font-family: 'Inter', sans-serif;
-        /* Background handled by Tailwind classes in App */
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "recharts": "https://esm.sh/recharts@^3.5.1",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
-</head>
-  <body>
-    <div id="root"></div>
-  <script type="module" src="/src/index.tsx"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explore how investment growth, monthly contributions and inflation could affect your extra retirement income. A free educational retirement accumulation calculator."><meta name="color-scheme" content="light dark"><title>Retirement Starter – Extra Income Planner</title><link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script></head>
+<body><header><div class="shell header-inner"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 24 13 16 19 21 27 9M19 9h8v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-copy"><div class="eyebrow">RETIREMENT INVESTING EUROPE · STEP 2</div><h1>Retirement Starter <span>– Extra Income Planner</span></h1><p class="lead">How much could your investments grow before retirement — and what could that mean for your extra retirement income?</p><p class="muted">Explore investment growth, inflation and your personal income target.</p></div><button id="theme" class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode">☾ <span>Dark</span></button></div></header>
+<main class="shell layout"><aside class="panel inputs"><div class="section-head"><h2>Your Plan Inputs</h2><button id="reset" class="subtle" type="button">Reset</button></div><form id="plan" novalidate><label for="currency">Preferred currency</label><select id="currency"></select><p class="help">Use one currency throughout. Changing it does not convert amounts or apply exchange rates.</p><div id="fields"></div></form><p class="privacy">Your financial inputs are calculated in your browser and are not sent or saved by this calculator.</p></aside>
+<section class="results" aria-label="Projection results"><div id="invalid" class="panel notice" role="status" hidden>Check the highlighted inputs to see your projection.</div><div id="output"><div class="section-head results-head"><h2>Your Retirement Projection</h2><span id="horizon" class="tag"></span></div><div class="metric-grid"><article class="panel metric"><h3>Nominal portfolio at retirement</h3><div id="nominal" class="value"></div><p>Future account value</p></article><article class="panel metric gold"><h3>Real portfolio at retirement</h3><div id="real" class="value"></div><p>In today's purchasing power</p></article><article class="panel metric"><h3>Extra monthly income at retirement</h3><div id="income" class="value"></div><p id="annualIncome"></p><p id="increase"></p></article><article class="panel metric gold"><h3>Portfolio / annual income need</h3><div id="ratio" class="value"></div><p>Capital-to-income ratio, not years of withdrawals.</p></article></div>
+<article class="panel"><h2>Portfolio Growth</h2><p class="muted">Projected value vs. inflation-adjusted purchasing power.</p><div class="legend"><span><i class="nominal"></i> Nominal</span><span><i class="real"></i> Real (today's money)</span></div><div id="chartWrap"><svg id="chart" role="img" aria-label="Projected nominal and real portfolio by year"></svg></div><label for="chartYear" class="chart-label">Explore a year <span id="yearLabel"></span></label><input id="chartYear" type="range" min="0" max="20" value="20" step="1"><div id="chartDetail" class="chart-detail"></div><details class="year-table"><summary>View annual projection table</summary><div class="table-scroll"><table><thead><tr><th>Age</th><th>Nominal</th><th>Real</th></tr></thead><tbody id="yearRows"></tbody></table></div></details></article>
+<article class="panel"><h2>Your Retirement Snapshot</h2><div id="snapshot" class="snapshot"></div></article>
+<article class="panel"><div class="section-head"><h2>Compare Your Retirement Scenarios</h2><label class="switch" for="compare"><input type="checkbox" id="compare"> Compare</label></div><p class="muted">Optional: compare three constant annual returns using the same inputs.</p><div id="scenarioBody" hidden><div class="scenario-inputs"><div><label for="low">Lower return (%)</label><input id="low" type="number" min="-99" max="30" step="any" value="4"><p class="field-error" id="lowError"></p></div><div><label for="high">Higher return (%)</label><input id="high" type="number" min="-99" max="30" step="any" value="8"><p class="field-error" id="highError"></p></div></div><p class="help">The base scenario uses your expected annual return. Lower and higher returns can be edited.</p><div id="scenarioResults" class="scenario-grid"></div><p class="help">Illustrative scenarios, not forecasts, probability estimates or market stress tests.</p></div></article>
+<details class="panel"><summary>How this calculator works</summary><p>Returns are compounded monthly using the effective monthly rate derived from your annual return. Fixed nominal contributions are added at the end of each month. No withdrawals are modeled.</p><p>Inflation is compounded annually. The desired extra income in today's money is increased by your optional safety buffer and then adjusted for inflation until retirement.</p><p>Enter an expected annual return after any investment fees you wish to allow for. Taxes, fees, pension entitlements and currency fluctuations are not calculated automatically. Returns and inflation are held constant and actual outcomes may differ materially.</p></details>
+<article class="panel explanation"><h2>What do these numbers mean?</h2><p><strong>Nominal portfolio:</strong> the projected account balance in future money. <strong>Real portfolio:</strong> the same balance expressed in today's purchasing power.</p><p><strong>Extra income:</strong> your target on top of state pension and other reliable income, adjusted for inflation and your optional buffer.</p><p><strong>Capital-to-income ratio:</strong> the projected nominal portfolio divided by the annual extra income target at retirement. It is not a safe withdrawal rate, minimum capital requirement or estimate of how long money lasts.</p><p>To explore withdrawals after retirement, use the separate <a href="https://retirementinvesting.eu/retirement-withdrawal-calculator/" target="_blank" rel="noopener noreferrer">Retirement Withdrawal Calculator</a>.</p></article></div></section></main>
+<footer class="shell"><p>For educational and illustrative purposes only. This calculator does not constitute financial, investment, tax or legal advice. Consult a qualified professional for personalised guidance.</p><p>Retirement Investing Europe · Version 4.0</p></footer></body></html>
