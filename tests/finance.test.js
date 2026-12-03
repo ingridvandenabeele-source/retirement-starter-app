@@ -1,0 +1,17 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {DEFAULT_INPUTS as d,calculateRetirementData as calc,validateInputs,formatCurrency,CURRENCIES} from '../services/financeService.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<Math.max(1e-7,Math.abs(b)*1e-10),`${a} != ${b}`);
+const run=x=>calc({...d,...x});
+test('original default without contributions',()=>{const r=run({});near(r.nominalFinal,100000*1.06**20);near(r.realFinal,100000*(1.06/1.02)**20);near(r.requiredIncomeRetirement,24000*1.02**20);near(r.capitalIncomeRatio,r.nominalFinal/r.requiredIncomeRetirement);});
+test('monthly end-of-month contributions vs independent annuity formula',()=>{const r=run({retirementAge:65,monthlyContribution:500});near(r.nominalFinal,100000*1.06**15+500*(1.06**15-1)/(1.06**(1/12)-1));});
+test('zero return',()=>near(run({annualReturn:0,monthlyContribution:500}).nominalFinal,220000));
+test('negative return and contributions',()=>{const r=run({annualReturn:-10,monthlyContribution:100,retirementAge:55});near(r.nominalFinal,100000*.9**5+100*(.9**5-1)/(.9**(1/12)-1));});
+test('zero capital and contributions',()=>near(run({startAmount:0,monthlyContribution:0}).realFinal,0));
+test('zero income target undefined ratio and increase',()=>{const r=run({desiredExtraIncome:0});assert.equal(r.capitalIncomeRatio,null);assert.equal(r.increaseVsToday,null);});
+test('same retirement age no growth or contributions',()=>{const r=run({retirementAge:50,monthlyContribution:500});near(r.nominalFinal,100000);assert.equal(r.chartData.length,1);});
+test('buffer and inflation',()=>{const r=run({bufferPercentage:20,annualInflation:3,retirementAge:60});near(r.requiredIncomeRetirement,24000*1.2*1.03**10);near(r.requiredMonthlyIncome,r.requiredIncomeRetirement/12);});
+test('deflation',()=>near(run({annualInflation:-2,annualReturn:0}).realFinal,100000/.98**20));
+test('zero inflation',()=>{const r=run({annualInflation:0});near(r.realFinal,r.nominalFinal);});
+test('invalid inputs rejected',()=>{for(const bad of [{retirementAge:49},{currentAge:50.5},{annualReturn:-100},{annualReturn:31},{annualInflation:Infinity},{monthlyContribution:-1},{startAmount:NaN},{desiredExtraIncome:-1},{bufferPercentage:101}]){assert.ok(Object.keys(validateInputs({...d,...bad})).length);assert.throws(()=>run(bad),RangeError);}});
+test('scenario ordering under same assumptions',()=>{const results=[-5,0,5].map(annualReturn=>run({annualReturn,monthlyContribution:100}).realFinal);assert.ok(results[0]<results[1]&&results[1]<results[2]);});
+test('chart consistency',()=>{const r=run({monthlyContribution:200});assert.equal(r.chartData.length,21);near(r.chartData.at(-1).nominalBalance,r.nominalFinal);near(r.chartData.at(-1).realBalance,r.realFinal);});
+test('all seven currency options format and never affect model',()=>{assert.equal(Object.keys(CURRENCIES).length,7);for(const c of Object.keys(CURRENCIES)){assert.ok(formatCurrency(123456,c).includes('123,456'));assert.ok(formatCurrency(123456,c,true).length);near(run({currency:c}).nominalFinal,run({}).nominalFinal);}assert.throws(()=>formatCurrency(1,'USD'));});
