@@ -34,3 +34,4 @@ The tool models accumulation up to retirement, not a retirement withdrawal plan,
 ## Verification and release checklist
 
 14 model tests passed under Node 22.16.0. Static build succeeded. Chromium UI tests passed on an inline bundle made from the exact built HTML/CSS/JS (localhost navigation was blocked by the test environment). Verified default output, currency switching, income period toggle, zero income, invalid ages, zero horizon, negative returns, scenario validation, reset, theme, chart selector, mobile layout at 390 px, no JS errors and no external network requests during the test. Actual hosted deployment, WordPress integration, email flow, cross-browser testing and existing video figures have not been verified. In particular, historical video examples with monthly contributions may differ from V4.
+V4.0 ready for staging deployment and online validation.
